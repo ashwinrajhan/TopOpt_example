@@ -119,8 +119,8 @@ def main(nelx,nely,volfrac,penal,rmin,ft):
 	plt.savefig("./results/final_structure.jpg")
 	# save the optimized structured
 	op_structure = xPhys.reshape((nelx,nely)).T
-	# save op_structure to a file under results folder using np.savetxt
-
+	np.save("./results/op_structure.npy", op_structure)  # optional, but okay
+	return op_structure
 	#raw_input("Press any key...")
 #element stiffness matrix
 def lk():
@@ -152,20 +152,31 @@ def oc(nelx,nely,x,volfrac,dc,dv,g):
 		else:
 			l2=lmid
 	return (xnew,gt)
-# The real main driver    
+# The real main driver
 if __name__ == "__main__":
-	# Default input parameters
-	nelx=90
-	nely=30
-	volfrac=0.4
-	rmin=5.4
-	penal=3.0
-	ft=1 # ft==0 -> sens, ft==1 -> dens
-	import sys
-	if len(sys.argv)>1: nelx   =int(sys.argv[1])
-	if len(sys.argv)>2: nely   =int(sys.argv[2])
-	if len(sys.argv)>3: volfrac=float(sys.argv[3])
-	if len(sys.argv)>4: rmin   =float(sys.argv[4])
-	if len(sys.argv)>5: penal  =float(sys.argv[5])
-	if len(sys.argv)>6: ft     =int(sys.argv[6])
-	main(nelx,nely,volfrac,penal,rmin,ft)
+    import numpy as np
+    import sys
+    import os
+
+    # Default input parameters
+    nelx = 90
+    nely = 30
+    volfrac = 0.4
+    rmin = 5.4
+    penal = 3.0
+    ft = 1  # ft=0 -> sens, ft=1 -> dens
+
+    # Optional command-line overrides
+    if len(sys.argv) > 1: nelx = int(sys.argv[1])
+    if len(sys.argv) > 2: nely = int(sys.argv[2])
+    if len(sys.argv) > 3: volfrac = float(sys.argv[3])
+    if len(sys.argv) > 4: rmin = float(sys.argv[4])
+    if len(sys.argv) > 5: penal = float(sys.argv[5])
+    if len(sys.argv) > 6: ft = int(sys.argv[6])
+
+    os.makedirs("./results", exist_ok=True)
+
+    op_structure = main(nelx, nely, volfrac, penal, rmin, ft)
+
+    np.save("./results/op_structure.npy", op_structure)
+    print("Saved: ./results/op_structure.npy", op_structure.shape)
